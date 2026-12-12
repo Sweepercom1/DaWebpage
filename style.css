@@ -363,3 +363,25 @@ pre { background: #000; border: 1px solid var(--line); padding: 12px 14px; overf
   .ed-wrap, .ed-split { grid-template-columns: 1fr; }
   .ed-list { position: static; }
 }
+
+/* hangouts */
+.servers-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; }
+.server {
+  display: grid; grid-template-columns: 64px 1fr; gap: 16px; align-items: start; padding: 18px; text-decoration: none;
+  border: 1px solid var(--line); background: var(--panel); transition: border-color .2s, transform .2s;
+}
+.server:hover { border-color: var(--red); transform: translateY(-3px); }
+.server img { width: 64px; height: 64px; border-radius: 18px; object-fit: cover; background: #000; }
+.server h3 { margin: 2px 0 6px; font-weight: 900; font-stretch: 70%; font-size: 30px; text-transform: uppercase; line-height: 1; }
+.server p { margin: 0 0 10px; font-size: 15px; }
+.server p.mono { font-size: 11px; margin: 0; }
+.server .mono b { color: var(--text); white-space: nowrap; }
+.server.main { border-color: #7a1a26; background: linear-gradient(135deg, #e0263a1c, var(--panel) 60%); }
+.friends-row { display: grid; gap: 18px; margin-top: 18px; }
+.friend { display: grid; grid-template-columns: minmax(0, 340px) 1fr; gap: 22px; align-items: center; border: 1px dashed var(--line); padding: 14px; }
+.friend img { width: 100%; aspect-ratio: 1200 / 630; object-fit: cover; display: block; }
+.friend h3 { margin: 2px 0 6px; font-size: 24px; font-stretch: 80%; }
+.friend h3 a { text-decoration: none; }
+.friend p { margin: 0 0 8px; font-size: 15px; }
+.friend a.mono { font-size: 12px; text-decoration: none; letter-spacing: .08em; }
+@media (max-width: 860px) { .friend { grid-template-columns: 1fr; } }

@@ -1,0 +1,46 @@
+{
+ "servers": [
+  {
+   "id": "avalon",
+   "name": "Avalon",
+   "invite": "e2HDbWXUBp",
+   "role": "Main server",
+   "blurb": "An enchanted collective of botmakers who refuse to be boring. Where the bots get announced, argued about and broken in.",
+   "members": 1031,
+   "iconHash": "56cfbd58a20d2bdd79dd107b25987af0",
+   "icon": "assets/servers/avalon.webp"
+  },
+  {
+   "id": "kotaku",
+   "name": "Kotaku",
+   "invite": "j2W8bTunWG",
+   "role": "The chill one",
+   "blurb": "Small on purpose. Slower, quieter, more one-on-one: come here if you actually want to talk.",
+   "members": 9,
+   "iconHash": "6f1d6ba88d3afa19dced62e2ac33047e",
+   "icon": "assets/servers/kotaku.webp"
+  },
+  {
+   "id": "milliways",
+   "name": "Milliways",
+   "invite": "RdPdvMv2ca",
+   "role": "Friends of the house",
+   "blurb": "Severian's workshop, the restaurant at the end of the universe: sucker, Desktop Buddies, Familiar and Scene Convert. 18+.",
+   "members": 52,
+   "iconHash": "f5d995c9ac470dd423ea3d09a512b270",
+   "icon": "assets/servers/milliways.webp"
+  }
+ ],
+ "links": [
+  {
+   "id": "buddies",
+   "name": "Desktop Buddies",
+   "url": "https://buddies.exvanitas.ai",
+   "image": "https://buddies.exvanitas.ai/og.png",
+   "by": "by Severian",
+   "blurb": "Little characters that live on your Windows desktop: they walk on your windows, nap and get thrown about. A Celeste buddy is in the oven.",
+   "bot": "your-bully-feels-terribly-bad-about-all-the-pain-she-has-bro",
+   "botLabel": "Meet Celeste"
+  }
+ ]
+}

@@ -28,6 +28,12 @@ python tools/sync.py --keys <file> --cards <folder of card PNGs>    # also copy 
 python tools/sync.py --keys <file> --fetch-missing                  # download missing cards (pip install pillow)
 ```
 
+## Discord servers and friends
+
+`data/servers.json` lists the Discord servers (first one is the main server) and friends' projects shown under
+**Hangouts** on the home page. Add one with just `id`, `name`, `invite`, `role` and `blurb`; the sync fills in member
+counts and icons (`python tools/sync.py --servers-only` does only that, no keys needed).
+
 ## Worlds and lorebooks
 
 Add or edit a world in `data/worlds.json` (summary, facts, sections, which bots, which lorebooks). Lorebooks are

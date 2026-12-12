@@ -29,6 +29,26 @@
           el("span", { className: "mono dim", textContent: `${w.bots.length} bots · ${w.lorebooks.length} lorebook${w.lorebooks.length > 1 ? "s" : ""}` })))));
   });
 
+  // ---- hangouts: Discord servers and friends' projects ----
+  fetch("data/servers.json").then((r) => r.json()).then(({ servers = [], links = [] }) => {
+    $("#servers-row").append(...servers.filter((s) => !s.dead).map((s, i) =>
+      el("a", { className: "server" + (i === 0 ? " main" : ""), href: "https://discord.gg/" + s.invite, target: "_blank", rel: "noopener" },
+        el("img", { src: s.icon || "assets/sweepercom.webp", alt: "", loading: "lazy", width: 64, height: 64 }),
+        el("div", {},
+          el("p", { className: "mono red", textContent: s.role }),
+          el("h3", { textContent: s.name }),
+          el("p", { className: "dim", textContent: s.blurb }),
+          el("span", { className: "mono dim" }, s.members ? s.members.toLocaleString() + " members · " : "", el("b", { textContent: "Join ↗" }))))));
+    $("#friends-row").append(...links.map((l) =>
+      el("div", { className: "friend" },
+        el("a", { href: l.url, target: "_blank", rel: "noopener" }, el("img", { src: l.image, alt: "", loading: "lazy" })),
+        el("div", {},
+          el("p", { className: "mono dim", textContent: l.by }),
+          el("h3", {}, el("a", { href: l.url, target: "_blank", rel: "noopener", textContent: l.name + " ↗" })),
+          el("p", { className: "dim", textContent: l.blurb }),
+          l.bot ? el("a", { className: "mono red", href: "#file/" + l.bot, textContent: l.botLabel + " →" }) : null))));
+  }).catch(() => ($("#hangouts").hidden = true));
+
   // ---- latest posts strip (only when the database is set up) ----
   SW.db().then(async (sb) => {
     if (!sb) return;

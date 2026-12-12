@@ -4,6 +4,7 @@
     python tools/sync.py --cards ../images        # also copy matching card PNGs from a folder
     python tools/sync.py --fetch-missing          # download card PNGs the site doesn't have yet
                                                   # (datacat asks for a quick human check in your browser)
+    python tools/sync.py --servers-only           # just refresh Discord member counts and icons (no keys needed)
 
 Keys: DATACAT_CLIENT_ID and DATACAT_TOKEN from the environment, or from a file given with --keys
 (a .env or a datacat.txt with client_id="..." / API_token="..."), or from tools/.datacat (gitignored).
@@ -214,6 +215,36 @@ def mirror_note_images(html):
 
 # ---------- main ----------
 
+def sync_servers():
+    """Refresh member counts and icons in data/servers.json from the public Discord invite API."""
+    path = DATA / "servers.json"
+    if not path.exists():
+        return
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    (ROOT / "assets/servers").mkdir(parents=True, exist_ok=True)
+    for s in doc.get("servers", []):
+        try:
+            inv = json.loads(fetch(f"https://discord.com/api/v10/invites/{s['invite']}?with_counts=true", 1_000_000))
+        except Exception as e:
+            print(f"discord {s['name']}: {e} (invite expired?)")
+            s["dead"] = True
+            continue
+        s.pop("dead", None)
+        g = inv.get("guild") or {}
+        s["members"] = inv.get("approximate_member_count") or s.get("members")
+        if g.get("icon"):
+            icon = ROOT / f"assets/servers/{s['id']}.webp"
+            if s.get("iconHash") != g["icon"] or not icon.exists():
+                try:
+                    icon.write_bytes(fetch(f"https://cdn.discordapp.com/icons/{g['id']}/{g['icon']}.webp?size=128", 2_000_000))
+                    s["iconHash"] = g["icon"]
+                except Exception as e:
+                    print(f"discord icon {s['name']}: {e}")
+            s["icon"] = f"assets/servers/{s['id']}.webp"
+        print(f"discord {s['name']}: {s.get('members')} members")
+    path.write_text(json.dumps(doc, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--keys", help="a .env or datacat.txt with the datacat keys")
@@ -221,7 +252,13 @@ def main():
     ap.add_argument("--fetch-missing", action="store_true", help="download card PNGs the site is missing")
     ap.add_argument("--no-notes", action="store_true", help="skip mirroring creator-note images")
     ap.add_argument("--missing-out", help="write the titles of bots without a card to this JSON file")
+    ap.add_argument("--servers-only", action="store_true", help="only refresh the Discord servers")
     args = ap.parse_args()
+
+    DATA.mkdir(parents=True, exist_ok=True)
+    sync_servers()
+    if args.servers_only:
+        return
 
     for d in (DATA, BOTS_IMG, NOTES_IMG, CARDS):
         d.mkdir(parents=True, exist_ok=True)
