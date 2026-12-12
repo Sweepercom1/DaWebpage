@@ -86,8 +86,11 @@ class DataCat:
         url = start["verificationUriComplete"]
         print(f"\ndatacat wants a human check before card downloads:\n  {url}\n")
         if os.getenv("CARD_CHECK_ISSUE"):  # running on GitHub: post the link where the phone gets pinged
+            who = os.getenv("GITHUB_REPOSITORY_OWNER")
             post_issue_comment(os.environ["CARD_CHECK_ISSUE"],
-                               f"datacat's human check, open it within 5 minutes: {url}\n\nI'll fetch the cards as soon as it's passed.")
+                               (f"@{who} " if who else "") +
+                               f"datacat's check is up. Open this within 5 minutes and tick the Cloudflare box: {url}"
+                               "\n\nI'll fetch the cards as soon as it's passed.")
         else:
             webbrowser.open(url)
         deadline = time.time() + min(int(start.get("expiresIn") or 300), 300)

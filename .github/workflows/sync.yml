@@ -85,7 +85,7 @@ jobs:
             if [ -n "$n" ]; then gh issue close "$n" --comment "All cards are in. 🧹"; fi
             exit 0
           fi
-          body=$(printf '%s bot(s) have no downloadable card yet:\n\n%s\n\n**Comment `/cards`** and I will post the datacat check link here. Open it within 5 minutes, pass the check, and the cards get fetched and published.' "$count" "$list")
+          body=$(printf '%s bot(s) have no downloadable card yet:\n\n%s\n\n**Comment `/cards`** and keep this page open: about 30 seconds later the datacat check link shows up here (and pings you). Open it within 5 minutes, tick the Cloudflare box, and the cards get fetched and published.' "$count" "$list")
           if [ -z "$n" ]; then
             gh label create cards --color e0263a --description "Bots waiting for their card" 2>/dev/null || true
             gh issue create --label cards --title "$count bot(s) need their card" --body "$body"
