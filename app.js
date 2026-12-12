@@ -1,48 +1,16 @@
+// The home page: stats, the case-file gallery, the file dialog, and strips for worlds and posts.
 (() => {
+  const { el, short, norm, tile } = SW;
   const $ = (s) => document.querySelector(s);
-  const el = (tag, props = {}, ...kids) => {
-    const n = Object.assign(document.createElement(tag), props);
-    n.append(...kids.filter((k) => k != null && k !== false));
-    return n;
-  };
-  const short = (n) =>
-    n >= 1e6 ? (n / 1e6).toFixed(n >= 1e7 ? 1 : 2).replace(/\.?0+$/, "") + "M"
-    : n >= 1e3 ? (n / 1e3).toFixed(n >= 1e4 ? 1 : 2).replace(/\.?0+$/, "") + "k"
-    : String(n);
-  const norm = (s) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
-  const DAY = 864e5;
-
-  // ---- age gate ----
-  const gate = $("#gate");
-  if (localStorage.getItem("sweepercom-18") !== "yes") {
-    gate.hidden = false;
-    document.body.style.overflow = "hidden";
-    $("#gate-yes").focus();
-  }
-  $("#gate-yes").addEventListener("click", () => {
-    localStorage.setItem("sweepercom-18", "yes");
-    gate.hidden = true;
-    document.body.style.overflow = "";
-  });
-
   const state = { bots: [], q: "", sort: "new", tags: new Set() };
 
-  fetch("data/bots.json")
-    .then((r) => r.json())
+  SW.loadBots()
     .then((data) => {
       const c = data.creator;
       $("#stats").append(
         ...[["Bots", c.bots], ["Chats", c.chats], ["Messages", c.messages], ["Followers", c.followers]].map(([k, v]) =>
           el("div", {}, el("dt", { textContent: k }), el("dd", { textContent: short(v), title: v.toLocaleString() })))
       );
-      $("#updated").textContent = "files synced " + data.updated;
-      // file numbers by publish order: the oldest bot is 001
-      const byAge = [...data.bots].sort((a, b) => a.published.localeCompare(b.published));
-      byAge.forEach((b, i) => (b.no = String(i + 1).padStart(3, "0")));
-      for (const b of data.bots) {
-        b.tagKeys = new Set(b.tags.map((t) => norm(t.name)));
-        b.hay = [b.title, b.character, b.blurb, b.notes, ...b.tags.map((t) => t.name)].join(" ").toLowerCase();
-      }
       state.bots = data.bots;
       buildChips();
       render();
@@ -51,6 +19,31 @@
     .catch(() => {
       $("#grid").append(el("p", { className: "empty", textContent: "Couldn't load the files. Try a refresh." }));
     });
+
+  // ---- worlds strip ----
+  SW.loadWorlds().then(({ worlds }) => {
+    $("#worlds-row").append(...worlds.map((w) =>
+      el("a", { className: "world-card", href: "worlds.html?w=" + w.id },
+        el("img", { src: w.banner, alt: "", loading: "lazy" }),
+        el("div", {}, el("h3", { textContent: w.name }), el("p", { textContent: w.tagline }),
+          el("span", { className: "mono dim", textContent: `${w.bots.length} bots · ${w.lorebooks.length} lorebook${w.lorebooks.length > 1 ? "s" : ""}` })))));
+  });
+
+  // ---- latest posts strip (only when the database is set up) ----
+  SW.db().then(async (sb) => {
+    if (!sb) return;
+    const { data } = await sb.from("posts").select("slug,title,kind,cover,created_at,body").eq("published", true)
+      .order("pinned", { ascending: false }).order("created_at", { ascending: false }).limit(3);
+    if (!data?.length) return;
+    $("#posts-strip").hidden = false;
+    $("#posts-row").append(...data.map(postCard));
+  });
+  function postCard(p) {
+    return el("a", { className: "post-card", href: "posts.html?p=" + encodeURIComponent(p.slug) },
+      p.cover ? el("img", { src: p.cover, alt: "", loading: "lazy" }) : null,
+      el("div", {}, el("span", { className: "mono red", textContent: p.kind }),
+        el("h3", { textContent: p.title }), el("time", { className: "dim", textContent: SW.date(p.created_at) })));
+  }
 
   // ---- tag chips: every standard tag, plus custom tags (worlds, events) used on 2+ bots ----
   function buildChips() {
@@ -68,6 +61,7 @@
       .filter(([, t]) => t.n < state.bots.length) // a tag every bot has filters nothing
       .sort((a, b) => a[1].custom - b[1].custom || b[1].n - a[1].n);
     const box = $("#chips");
+    const clear = el("button", { className: "chip clear", type: "button", textContent: "Clear filters", hidden: true });
     for (const [key, t] of list) {
       const chip = el("button", { className: "chip", type: "button" },
         (t.emoji ? t.emoji + " " : t.custom ? "#" : "") + t.name, el("small", { textContent: t.n }));
@@ -80,7 +74,6 @@
       });
       box.append(chip);
     }
-    const clear = el("button", { className: "chip clear", type: "button", textContent: "Clear filters", hidden: true });
     clear.addEventListener("click", () => {
       state.tags.clear();
       box.querySelectorAll(".chip").forEach((c) => c.setAttribute("aria-pressed", "false"));
@@ -95,7 +88,7 @@
 
   function render() {
     const words = state.q.split(/\s+/).filter(Boolean);
-    let list = state.bots.filter((b) =>
+    const list = state.bots.filter((b) =>
       [...state.tags].every((t) => b.tagKeys.has(t)) && words.every((w) => b.hay.includes(w)));
     const sorts = {
       new: (a, b) => b.published.localeCompare(a.published),
@@ -110,25 +103,8 @@
     if (!list.length) grid.append(el("p", { className: "empty", textContent: "No files match. Loosen the filters." }));
   }
 
-  function tile(b) {
-    const fresh = Date.now() - Date.parse(b.published) < 30 * DAY;
-    const a = el("a", { className: "tile", href: "#file/" + b.slug },
-      el("img", { src: b.avatar, alt: "", loading: "lazy", width: 640, height: 935 }),
-      el("span", { className: "no", textContent: "FILE " + b.no }),
-      fresh ? el("span", { className: "badge", textContent: "NEW" })
-        : b.card ? el("span", { className: "badge dl", textContent: "CARD ↓", title: "Card download available" }) : null,
-      el("div", { className: "meta" },
-        el("h3", { textContent: b.title }),
-        el("div", { className: "sub" },
-          el("span", { textContent: b.character || "" }),
-          el("span", { textContent: short(b.chats) + " chats" }))));
-    a.setAttribute("aria-label", `${b.title}${b.character ? ", " + b.character : ""}, ${b.chats} chats`);
-    return a;
-  }
-
   // ---- file dialog, opened from #file/<slug> ----
   const dlg = $("#file");
-  let lastScroll = 0;
   function open(b) {
     $("#f-img").src = b.avatar;
     $("#f-img").alt = b.character || b.title;
@@ -152,15 +128,16 @@
     $("#f-first").hidden = !b.firstMes;
     $("#f-first").open = false;
     $("#f-first-text").textContent = b.firstMes || "";
+    SW.comments($("#f-comments"), "bot:" + b.slug);
     document.title = `${b.title} · Sweepercom`;
     if (!dlg.open) dlg.showModal();
     dlg.scrollTop = 0;
   }
   function close() {
     if (location.hash.startsWith("#file/")) {
-      lastScroll = window.scrollY;
+      const y = window.scrollY;
       history.pushState("", document.title, location.pathname + location.search);
-      window.scrollTo(0, lastScroll);
+      window.scrollTo(0, y);
     }
     if (dlg.open) dlg.close();
     document.title = "Sweepercom · OC character cards";

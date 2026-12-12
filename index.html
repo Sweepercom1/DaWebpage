@@ -18,28 +18,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body data-page="home">
 
-<div class="gate" id="gate" hidden>
-  <div class="gate-box">
-    <p class="mono red">RESTRICTED FLOOR</p>
-    <h2>Adults only past this point.</h2>
-    <p>These bots are written for adults. Most are tagged <b>dead dove</b>: violence, abuse, dark themes, sometimes explicit. Read the notes on each file before you open it.</p>
-    <div class="gate-actions">
-      <button class="btn primary" id="gate-yes">I'm 18+, let me in</button>
-      <a class="btn" href="https://www.google.com">Leave</a>
-    </div>
-  </div>
-</div>
-
-<header class="top">
-  <a class="mark" href="#">SWEEPERCOM</a>
-  <nav>
-    <a href="#files">Files</a>
-    <a href="#about">About</a>
-    <a id="nav-janitor" href="https://janitorai.com/profiles/a25e6a53-ca72-4114-a4d4-0da67e5acbf5" target="_blank" rel="noopener">Janitor ↗</a>
-  </nav>
-</header>
+<header id="top"></header>
 
 <main>
   <section class="hero">
@@ -77,6 +58,16 @@
     <div class="grid" id="grid"></div>
   </section>
 
+  <section class="strip" id="worlds-strip">
+    <div class="files-head"><h2>Worlds</h2><a class="mono dim" href="worlds.html">All worlds →</a></div>
+    <div class="worlds-row" id="worlds-row"></div>
+  </section>
+
+  <section class="strip" id="posts-strip" hidden>
+    <div class="files-head"><h2>Latest posts</h2><a class="mono dim" href="posts.html">All posts →</a></div>
+    <div class="posts-row" id="posts-row"></div>
+  </section>
+
   <section class="about" id="about">
     <div>
       <h2>About</h2>
@@ -94,10 +85,7 @@
   </section>
 </main>
 
-<footer>
-  <span>Sweepercom · <span id="updated"></span></span>
-  <span class="dim">Not affiliated with any actual cleaning company.</span>
-</footer>
+<footer id="foot"></footer>
 
 <dialog id="file" aria-labelledby="f-title">
   <button class="close" id="f-close" aria-label="Close">✕</button>
@@ -112,10 +100,13 @@
       <div class="factions" id="f-actions"></div>
       <div class="notes" id="f-notes"></div>
       <details id="f-first"><summary>First message preview</summary><p id="f-first-text"></p></details>
+      <section class="comments" id="f-comments" hidden></section>
     </div>
   </div>
 </dialog>
 
+<script src="config.js"></script>
+<script src="common.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

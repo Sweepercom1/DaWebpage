@@ -83,8 +83,12 @@ class DataCat:
         start = self.call("POST", "/verifications", body={"installationId": INSTALL, "clientName": "sweepercom-site",
                                                           "clientVersion": "1.0", "action": "character-import"})
         url = start["verificationUriComplete"]
-        print(f"\ndatacat wants a human check before card downloads. opening:\n  {url}\n")
-        webbrowser.open(url)
+        print(f"\ndatacat wants a human check before card downloads:\n  {url}\n")
+        if os.getenv("CARD_CHECK_ISSUE"):  # running on GitHub: post the link where the phone gets pinged
+            post_issue_comment(os.environ["CARD_CHECK_ISSUE"],
+                               f"datacat's human check, open it within 5 minutes: {url}\n\nI'll fetch the cards as soon as it's passed.")
+        else:
+            webbrowser.open(url)
         deadline = time.time() + min(int(start.get("expiresIn") or 300), 300)
         while time.time() < deadline:
             time.sleep(max(int(start.get("interval") or 3), 3))
@@ -96,6 +100,15 @@ class DataCat:
                 if any(c in str(e) for c in (" 401 ", " 403 ", " 410 ", "INVALID_VERIFICATION_EXCHANGE")):
                     sys.exit(f"the datacat check failed: {e}")
         sys.exit("nobody finished the datacat check in 5 minutes")
+
+
+def post_issue_comment(number, body):
+    repo, token = os.environ["GITHUB_REPOSITORY"], os.environ["GITHUB_TOKEN"]
+    req = urllib.request.Request(f"https://api.github.com/repos/{repo}/issues/{number}/comments",
+                                 json.dumps({"body": body}).encode(), method="POST",
+                                 headers={"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json",
+                                          "User-Agent": UA, "Content-Type": "application/json"})
+    urllib.request.urlopen(req, timeout=30).close()
 
 
 def fetch(url, limit=15_000_000):
@@ -207,6 +220,7 @@ def main():
     ap.add_argument("--cards", action="append", default=[], help="folder of card PNGs to match by Janitor id")
     ap.add_argument("--fetch-missing", action="store_true", help="download card PNGs the site is missing")
     ap.add_argument("--no-notes", action="store_true", help="skip mirroring creator-note images")
+    ap.add_argument("--missing-out", help="write the titles of bots without a card to this JSON file")
     args = ap.parse_args()
 
     for d in (DATA, BOTS_IMG, NOTES_IMG, CARDS):
@@ -304,16 +318,22 @@ def main():
             (ROOT / f"assets/sweepercom{ext_of(data) or '.webp'}").write_bytes(data)
         except Exception as e:
             print(f"pfp failed: {e}")
+    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    old_doc = json.loads((DATA / "bots.json").read_text(encoding="utf-8")) if (DATA / "bots.json").exists() else {}
     out = {
-        "updated": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+        "updated": today,
         "creator": {"name": creator.get("name") or "Sweepercom", "bots": stats.get("characters") or len(bots),
                     "chats": stats.get("chats") or 0, "messages": stats.get("messages") or 0,
                     "followers": stats.get("followers") or 0, "since": (creator.get("createdAt") or "")[:10],
                     "profile": f"https://janitorai.com/profiles/{CREATOR}"},
         "bots": bots,
     }
+    if {k: v for k, v in old_doc.items() if k != "updated"} == {k: v for k, v in out.items() if k != "updated"}:
+        out["updated"] = old_doc.get("updated", today)  # nothing changed: keep the date so there's nothing to commit
     (DATA / "bots.json").write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
     have = sum(1 for b in bots if b["card"])
+    if args.missing_out:
+        Path(args.missing_out).write_text(json.dumps([b["title"] for b in bots if not b["card"]], ensure_ascii=False), encoding="utf-8")
     print(f"\nwrote data/bots.json: {len(bots)} bots, {have} with downloadable cards")
     if have < len(bots):
         print("missing cards: " + ", ".join(b["title"] for b in bots if not b["card"]))

@@ -1,0 +1,68 @@
+{
+ "worlds": [
+  {
+   "id": "morcadia",
+   "name": "Morcadia",
+   "tagline": "A continent where the sky tears open and everyone has a rank.",
+   "banner": "assets/worlds/morcadia.webp",
+   "summary": [
+    "Morcadia is a continent of some 350 million people, made around 1400 B.G. by the creator Dagma and her guardian angel Luciel. In year 0 the Gates opened: tears in space that spill out creatures, materials and treasure, and now and then something that should never have come through. Nine nations hold the habitable core. Between them lies wilderness where nobody watches the tears.",
+    "Power runs through three spirits, the Phoenix, the Leviathan and the Dragon, and through the gods who walked in through the Gates looking for followers. Everyone is ranked, F to S+, by the Arbiters of Luminant Sanctum. The ranking was fair once.",
+    "It is 2608 A.G. A century after Zazel's war it still shapes everything: the Wastes where a trade hub used to be, demi-humans driven out of Luminant, a cartel running Siroco's hero guilds, and a washed-up D-rank drinking in Siroco's taverns who used to be a great deal more."
+   ],
+   "facts": [["Era", "2608 A.G."], ["People", "~350 million"], ["Nations", "9"], ["Power", "Phoenix · Leviathan · Dragon"], ["Ranks", "F → S+"], ["Tone", "Rotten institutions, warm idiots"]],
+   "sections": [
+    {"title": "The nations", "items": [
+     ["Luminant Sanctum", "East. A human-purist theocracy, caste by the colour of your clothes. Home of the Arbiters and the ranking system."],
+     ["Assay", "West coast. A real meritocracy of six houses that trades with everyone and keeps the continent's quartz currency."],
+     ["Siroco", "South-centre. Monks, rice paddies and hero guilds, run in truth by the Doldrums, an economic cartel."],
+     ["Tokoyo", "North. A demi-human nation under Akari the Nine-Tails' compassionate tyranny."],
+     ["Lucida", "South-east. The elven kingdom, a puppet state under Lord Mider since the Tragedy of 2506."],
+     ["Corundum", "North-west. Dwarven skyscrapers and bullet trains, built on demi-human debt bondage."],
+     ["Mirror Kingdoms", "A tropical lake district where espionage is policy and theft is culture."],
+     ["The Smokes", "A polluted buffer zone run by syndicates, the Gray Syndicate above all."],
+     ["The Wastes", "What Zazel left of the trade hub Zero. Lawless, and the strongest Gate site there is."]
+    ]},
+    {"title": "History", "items": [
+     ["0 A.G.", "The Gates open, and with them the three interface spirits."],
+     ["712", "Iris, the first S+, founds Luminant Sanctum and the Radiant Ranking System."],
+     ["~1200", "Assay sets up the quartz currency."],
+     ["2447", "A ritual meant to prove the demi-humans could control the rifts summons the demon lord Zazel instead."],
+     ["2506", "The Tragedy of Lucida: the royal family murdered, a quarter of the capital burned."],
+     ["2512", "Zazel falls. Bhol, the second S+ in history, dies landing the blow. The Silver Pact, today's Doldrums, is founded."],
+     ["2516", "The Purge: Luminant expels every demi-human."],
+     ["2547", "Akari returns and takes Tokoyo."],
+     ["2608", "Now. The rifts have started misbehaving."]
+    ]}
+   ],
+   "lorebooks": [{"file": "lore/morcadia.json", "label": "Morcadia"}],
+   "tags": ["morcadia"],
+   "bots": ["betrayal-and-other-delusions", "twins-on-your-tail", "duchess-sucks-at-love", "heroines-harem-party", "heros-harem-party", "forgotten-devotees-female-version", "well-escape-promise", "test-her-rank", "i-am-evil-stop-laughing", "the-rank-test", "if-you-were-innocent-why-did-you-run", "villains-party-wants-a-pet", "two-gods-as-humans", "kitsune-wants-to-save-us"]
+  },
+  {
+   "id": "the-well",
+   "name": "The Well",
+   "tagline": "WW3 broke Europe. A goddess answered once, then went quiet.",
+   "banner": "assets/worlds/the-well.webp",
+   "summary": [
+    "In 2035 the Third World War left Europe hungry, wounded and broken. A goddess took pity and opened the Well: a blessing anyone who struggles can reach into. A starving child draws bread; a freezing one wills a blanket into being. Trauma times will decides what comes out, and only a few ever draw something that can change the world. The blessing exhausted her, and she has been silent since.",
+    "Decades later a whole industry runs on it. Houses breed for strong-willed bloodlines, hero organizations sign off on things nobody should, Dream Catchers strip powers from people who have stopped fighting, and movements abroad argue over what powers even mean. In Greece, the reclaimed state of Syllogia holds together under a council of powered Houses that cannot agree on anything.",
+    "Two timelines: 2085, when a lieutenant colonel of House Laskaris loses the person she loves in a raid; and 2105, twenty years on, when what that raid took has grown up."
+   ],
+   "facts": [["Setting", "Post-WW3 Europe, mostly Greece"], ["Timelines", "2085 · 2105"], ["Power", "The Well"], ["Rule", "Trauma × will"], ["Limit", "A second awakening is rare; a third, impossible"]],
+   "sections": [
+    {"title": "The six movements (2105)", "items": [
+     ["Overs", "Mina Nicki. Powers are proof of strength: trauma is fuel, not a curse."],
+     ["Eternal Justice", "Artie Hewher. Existence is suffering anyway. Use the tool, expect nothing, spend one to spare many."],
+     ["The Fittest", "Bertha Spencer. Forge everyone, and let those who cannot draw fall away."],
+     ["The Return", "Europa Spear. Powers are a wound dressed up as a gift. Reject them."],
+     ["Ride the Tiger", "Julia Evola. Tear down the modern order that the 'blessing' made meek."],
+     ["Syllogia", "Aris Telos. Train powers toward virtue, and refuse the sacrifice math."]
+    ]}
+   ],
+   "lorebooks": [{"file": "lore/the-well-2085.json", "label": "The Well · 2085"}, {"file": "lore/the-well-2105.json", "label": "The Well · 2105"}],
+   "tags": ["thewell"],
+   "bots": ["imperfect-revival-the-well-20-years-ago", "the-lamb-you-saved"]
+  }
+ ]
+}

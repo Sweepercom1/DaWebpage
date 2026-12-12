@@ -1,0 +1,94 @@
+# Keeps the site in step with datacat.
+#  - Every 12 hours: new bots, stats, avatars and notes. If any bot has no card, an issue says so.
+#  - One tap for the cards: comment /cards on that issue (or run this workflow with "fetch cards" ticked).
+#    The datacat check link gets posted on the issue; pass it within 5 minutes and the cards are fetched.
+# Needs two repo secrets: DATACAT_CLIENT_ID and DATACAT_TOKEN.
+name: Sync bots
+
+on:
+  schedule:
+    - cron: "17 */12 * * *"
+  workflow_dispatch:
+    inputs:
+      fetch_cards:
+        description: "Also fetch missing cards (you'll get the datacat check link on the cards issue)"
+        type: boolean
+        default: false
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    # comments only count when they're "/cards" from the repo owner on the cards issue
+    if: >-
+      github.event_name != 'issue_comment' || (
+        startsWith(github.event.comment.body, '/cards') &&
+        github.event.comment.author_association == 'OWNER' &&
+        contains(github.event.issue.labels.*.name, 'cards'))
+    runs-on: ubuntu-latest
+    env:
+      DATACAT_CLIENT_ID: ${{ secrets.DATACAT_CLIENT_ID }}
+      DATACAT_TOKEN: ${{ secrets.DATACAT_TOKEN }}
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      FETCH: ${{ github.event_name == 'issue_comment' || inputs.fetch_cards == true }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install pillow
+
+      - name: Find the cards issue
+        id: issue
+        run: |
+          n=$(gh issue list --label cards --state open --json number --jq '.[0].number // empty')
+          if [ -z "$n" ] && [ "$FETCH" = "true" ]; then
+            gh label create cards --color e0263a --description "Bots waiting for their card" 2>/dev/null || true
+            n=$(gh issue create --label cards --title "Fetching cards" --body "Fetching cards…" | grep -o '[0-9]*$')
+          fi
+          echo "number=$n" >> "$GITHUB_OUTPUT"
+
+      - name: Sync
+        env:
+          CARD_CHECK_ISSUE: ${{ env.FETCH == 'true' && steps.issue.outputs.number || '' }}
+        run: |
+          args="--missing-out missing.json"
+          if [ "$FETCH" = "true" ]; then args="$args --fetch-missing"; fi
+          python tools/sync.py $args
+
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data assets cards
+          if git diff --cached --quiet; then echo "nothing new"; exit 0; fi
+          git commit -m "Sync bots from datacat"
+          git push
+
+      - name: Update the cards issue
+        run: |
+          count=$(python -c "import json;print(len(json.load(open('missing.json',encoding='utf-8'))))")
+          list=$(python -c "import json;print('\n'.join('- '+t for t in json.load(open('missing.json',encoding='utf-8'))))")
+          n="${{ steps.issue.outputs.number }}"
+          if [ "$count" = "0" ]; then
+            if [ -n "$n" ]; then gh issue close "$n" --comment "All cards are in. 🧹"; fi
+            exit 0
+          fi
+          body=$(printf '%s bot(s) have no downloadable card yet:\n\n%s\n\n**Comment `/cards`** and I will post the datacat check link here. Open it within 5 minutes, pass the check, and the cards get fetched and published.' "$count" "$list")
+          if [ -z "$n" ]; then
+            gh label create cards --color e0263a --description "Bots waiting for their card" 2>/dev/null || true
+            gh issue create --label cards --title "$count bot(s) need their card" --body "$body"
+          else
+            gh issue edit "$n" --title "$count bot(s) need their card" --body "$body"
+          fi
