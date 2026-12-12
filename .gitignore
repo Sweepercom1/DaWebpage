@@ -1,0 +1,4 @@
+tools/.datacat
+.env
+*.env
+__pycache__/

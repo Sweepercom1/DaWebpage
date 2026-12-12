@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sweepercom · OC character cards</title>
+<meta name="description" content="Sweepercom's OC character bots for JanitorAI and SillyTavern: angst, dead dove, the odd bit of fluff. Browse the files and download the cards.">
+<meta name="theme-color" content="#07090f">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Sweepercom">
+<meta property="og:title" content="Sweepercom · OC character cards">
+<meta property="og:description" content="Angst, dead dove, the odd bit of fluff. Browse the files and download the cards.">
+<meta property="og:image" content="https://sweepercom1.github.io/DaWebpage/assets/sweepercom.webp">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/sweepercom.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="gate" id="gate" hidden>
+  <div class="gate-box">
+    <p class="mono red">RESTRICTED FLOOR</p>
+    <h2>Adults only past this point.</h2>
+    <p>These bots are written for adults. Most are tagged <b>dead dove</b>: violence, abuse, dark themes, sometimes explicit. Read the notes on each file before you open it.</p>
+    <div class="gate-actions">
+      <button class="btn primary" id="gate-yes">I'm 18+, let me in</button>
+      <a class="btn" href="https://www.google.com">Leave</a>
+    </div>
+  </div>
+</div>
+
+<header class="top">
+  <a class="mark" href="#">SWEEPERCOM</a>
+  <nav>
+    <a href="#files">Files</a>
+    <a href="#about">About</a>
+    <a id="nav-janitor" href="https://janitorai.com/profiles/a25e6a53-ca72-4114-a4d4-0da67e5acbf5" target="_blank" rel="noopener">Janitor ↗</a>
+  </nav>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="mono red">EST. 2025 · BOT DIVISION</p>
+      <h1>SWEEPER<span>COM</span></h1>
+      <p class="tag"><s>Professional cleaning services.</s><br>OC bots. Angst, dead dove, and the odd bit of fluff.</p>
+      <dl class="stats" id="stats"></dl>
+      <div class="hero-actions">
+        <a class="btn primary" href="#files">Browse the files</a>
+        <a class="btn" id="hero-janitor" href="https://janitorai.com/profiles/a25e6a53-ca72-4114-a4d4-0da67e5acbf5" target="_blank" rel="noopener">Janitor profile ↗</a>
+      </div>
+    </div>
+    <figure class="hero-art">
+      <img src="assets/sweepercom.webp" alt="Sweepercom's mascot: a black-haired woman in a dark suit with a scar over one red eye, arms crossed in front of a night skyline">
+      <figcaption class="mono">FILE 000 · MANAGEMENT</figcaption>
+    </figure>
+  </section>
+
+  <section class="files" id="files">
+    <div class="files-head">
+      <h2>Case files</h2>
+      <p class="mono dim" id="count"></p>
+    </div>
+    <div class="toolbar">
+      <input type="search" id="q" placeholder="Search names, tags, notes…" aria-label="Search bots">
+      <select id="sort" aria-label="Sort">
+        <option value="new">Newest</option>
+        <option value="chats">Most chats</option>
+        <option value="messages">Most messages</option>
+        <option value="old">Oldest</option>
+      </select>
+    </div>
+    <div class="chips" id="chips" role="group" aria-label="Filter by tag"></div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <section class="about" id="about">
+    <div>
+      <h2>About</h2>
+      <p>Sweepercom makes original-character bots: no fandom, always AnyPOV, usually with a set scenario that works with any persona. Most of them hurt. Some of them are funny. A few share worlds, like Morcadia and The Well.</p>
+      <p>Every card here is a standard PNG with the bot inside. Drop it into SillyTavern, Chub, or any frontend that imports character cards.</p>
+    </div>
+    <div class="how">
+      <p class="mono red">HOW TO USE A CARD</p>
+      <ol>
+        <li>Open a file and hit <b>Download card</b>.</li>
+        <li>Import the PNG in your frontend (SillyTavern: <i>Import character</i>).</li>
+        <li>Or just chat with it on Janitor.</li>
+      </ol>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span>Sweepercom · <span id="updated"></span></span>
+  <span class="dim">Not affiliated with any actual cleaning company.</span>
+</footer>
+
+<dialog id="file" aria-labelledby="f-title">
+  <button class="close" id="f-close" aria-label="Close">✕</button>
+  <div class="file-body">
+    <div class="file-art"><img id="f-img" alt=""></div>
+    <div class="file-info">
+      <p class="mono red" id="f-no"></p>
+      <h2 id="f-title"></h2>
+      <p class="dim" id="f-char"></p>
+      <dl class="fstats" id="f-stats"></dl>
+      <div class="ftags" id="f-tags"></div>
+      <div class="factions" id="f-actions"></div>
+      <div class="notes" id="f-notes"></div>
+      <details id="f-first"><summary>First message preview</summary><p id="f-first-text"></p></details>
+    </div>
+  </div>
+</dialog>
+
+<script src="app.js"></script>
+</body>
+</html>
