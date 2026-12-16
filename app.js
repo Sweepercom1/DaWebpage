@@ -46,8 +46,21 @@
           el("p", { className: "mono dim", textContent: l.by }),
           el("h3", {}, el("a", { href: l.url, target: "_blank", rel: "noopener", textContent: l.name + " ↗" })),
           el("p", { className: "dim", textContent: l.blurb }),
-          l.bot ? el("a", { className: "mono red", href: "#file/" + l.bot, textContent: l.botLabel + " →" }) : null))));
+          l.bot ? el("a", { className: "mono red", href: "#file/" + l.bot, textContent: l.botLabel + " →" }) : null),
+        l.download ? buddyCard(l.download) : null)));
+    state.buddies = links.filter((l) => l.download && l.bot);
+    if (dlg.open) route(); // a bot file opened before this loaded gets its buddy button
   }).catch(() => ($("#hangouts").hidden = true));
+  function buddyCard(d) {
+    return el("div", { className: "buddy-dl" },
+      el("img", { src: d.preview, alt: d.name + ", animated", loading: "lazy", width: 120, height: 120 }),
+      el("div", {},
+        el("p", { className: "mono red", textContent: "DESKTOP BUDDY" }),
+        el("h4", { textContent: d.name }),
+        el("p", { className: "dim", textContent: d.blurb }),
+        el("a", { className: "btn primary", href: d.file, download: d.file.split("/").pop(), textContent: `Download ${d.name} ↓` }),
+        el("p", { className: "mono dim small", textContent: `.buddy · ${d.size} · ${d.how}` })));
+  }
 
   // ---- latest posts strip (only when the database is set up) ----
   SW.db().then(async (sb) => {
@@ -141,6 +154,9 @@
     const acts = [];
     if (b.card) acts.push(el("a", { className: "btn primary", href: b.card, download: b.slug + ".png", textContent: "Download card ↓" }));
     acts.push(el("a", { className: "btn", href: b.janitor, target: "_blank", rel: "noopener", textContent: "Chat on Janitor ↗" }));
+    for (const l of (state.buddies || []).filter((x) => x.bot === b.slug))
+      acts.push(el("a", { className: "btn", href: l.download.file, download: l.download.file.split("/").pop(),
+        title: l.download.how, textContent: "Desktop buddy ↓" }));
     if (!b.card) acts.push(el("span", { className: "note", textContent: "Card download coming soon." }));
     $("#f-actions").replaceChildren(...acts);
     const parts = (b.notes || b.blurb || "").split(/\s*━{3,}[^━]{0,4}━{3,}\s*/).map((s) => s.trim()).filter(Boolean);

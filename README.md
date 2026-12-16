@@ -34,6 +34,10 @@ python tools/sync.py --keys <file> --fetch-missing                  # download m
 **Hangouts** on the home page. Add one with just `id`, `name`, `invite`, `role` and `blurb`; the sync fills in member
 counts and icons (`python tools/sync.py --servers-only` does only that, no keys needed).
 
+A friend's project can carry a `download` (name, file, preview, size, blurb, how): a downloadable Desktop Buddy, shown
+under the project with a button. The `.buddy` files live in `buddies/`, their animated previews in `assets/buddies/`.
+When the link also has a `bot`, that bot's file gets a **Desktop buddy ↓** button too.
+
 ## Worlds and lorebooks
 
 Add or edit a world in `data/worlds.json` (summary, facts, sections, which bots, which lorebooks). Lorebooks are

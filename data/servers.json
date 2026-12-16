@@ -38,7 +38,15 @@
    "url": "https://buddies.exvanitas.ai",
    "image": "https://buddies.exvanitas.ai/og.png",
    "by": "by Severian",
-   "blurb": "Little characters that live on your Windows desktop: they walk on your windows, nap and get thrown about. A Celeste buddy is in the oven.",
+   "blurb": "Little characters that live on your Windows desktop: they walk on your windows, nap and get thrown about.",
+   "download": {
+    "name": "Celeste",
+    "file": "buddies/Celeste.buddy",
+    "preview": "assets/buddies/celeste.webp",
+    "size": "18 MB",
+    "blurb": "Your bully, now on your desktop. More than 35 poses and a pocketful of lines: she judges your work, steals your windows and pretends she isn't happy to see you.",
+    "how": "For Desktop Buddies 1.1.0 or later. In the Manager, choose Import, or drag her in."
+   },
    "bot": "your-bully-feels-terribly-bad-about-all-the-pain-she-has-bro",
    "botLabel": "Meet Celeste"
   }

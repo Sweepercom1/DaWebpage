@@ -385,3 +385,12 @@ pre { background: #000; border: 1px solid var(--line); padding: 12px 14px; overf
 .friend p { margin: 0 0 8px; font-size: 15px; }
 .friend a.mono { font-size: 12px; text-decoration: none; letter-spacing: .08em; }
 @media (max-width: 860px) { .friend { grid-template-columns: 1fr; } }
+/* a downloadable buddy under its app */
+.buddy-dl { grid-column: 1 / -1; display: grid; grid-template-columns: 120px 1fr; gap: 18px; align-items: center;
+  border-top: 1px dashed var(--line); padding-top: 14px; }
+.friend .buddy-dl img { width: 120px; height: 120px; aspect-ratio: 1; object-fit: contain;
+  background: radial-gradient(circle at 50% 70%, #e0263a26, transparent 65%); }
+.buddy-dl h4 { margin: 0 0 4px; font-size: 22px; font-stretch: 80%; }
+.buddy-dl p.mono { font-size: 11px; margin: 0 0 4px; letter-spacing: .08em; }
+.buddy-dl .btn { margin: 2px 0 8px; }
+@media (max-width: 520px) { .buddy-dl { grid-template-columns: 84px 1fr; } .friend .buddy-dl img { width: 84px; height: 84px; } }
